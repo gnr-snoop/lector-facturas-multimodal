@@ -1,0 +1,16 @@
+{
+  "company_name": "OSMAN MAURICIO ANDRES",
+  "cuil": "20-23331959-8",
+  "items": [
+    {
+      "description": "Honorarios Profeionales SEP/2025",
+      "quantity": 1.0,
+      "unit_price": 1916004.88,
+      "line_total": 1916004.88
+    }
+  ],
+  "total_amount": 1916004.88,
+  "currency": "ARS",
+  "emission_date": "2025-10-02",
+  "invoice_type": "C"
+}

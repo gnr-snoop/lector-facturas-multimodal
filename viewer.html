@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Viewer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; color: #333; height: 100vh; display: flex; flex-direction: column; }
+
+  .header { background: #1a1a2e; color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header .config { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .header .config input { background: #2a2a4a; border: 1px solid #444; color: #fff; padding: 4px 8px; border-radius: 4px; width: 200px; font-size: 13px; }
+  .header .config button { background: #4a4a8a; border: none; color: #fff; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .header .config button:hover { background: #5a5a9a; }
+
+  .container { display: flex; flex: 1; overflow: hidden; }
+
+  .sidebar { width: 320px; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-header { padding: 12px 16px; border-bottom: 1px solid #eee; font-weight: 600; font-size: 14px; color: #666; }
+  .invoice-list { flex: 1; overflow-y: auto; }
+  .invoice-item { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.15s; }
+  .invoice-item:hover { background: #f8f8ff; }
+  .invoice-item.active { background: #eef0ff; border-left: 3px solid #4a4a8a; }
+  .invoice-item .id { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 2px; }
+  .invoice-item .meta { font-size: 11px; color: #888; display: flex; gap: 8px; }
+  .invoice-item .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+  .badge.pdf { background: #ffe0e0; color: #c00; }
+  .badge.jpeg { background: #e0f0ff; color: #06c; }
+  .badge.missing { background: #fff0e0; color: #c80; }
+
+  .main { flex: 1; display: flex; overflow: hidden; }
+  .preview { flex: 1; border-right: 1px solid #ddd; display: flex; flex-direction: column; min-width: 0; }
+  .preview-header { padding: 10px 16px; border-bottom: 1px solid #eee; font-weight: 600; font-size: 14px; color: #666; background: #fff; flex-shrink: 0; }
+  .preview-body { flex: 1; overflow: hidden; background: #e8e8e8; display: flex; align-items: center; justify-content: center; }
+  .preview-body iframe, .preview-body img { width: 100%; height: 100%; border: none; }
+  .preview-body .placeholder { color: #999; font-size: 14px; }
+
+  .output { width: 420px; display: flex; flex-direction: column; flex-shrink: 0; background: #fff; }
+  .output-header { padding: 10px 16px; border-bottom: 1px solid #eee; font-weight: 600; font-size: 14px; color: #666; flex-shrink: 0; }
+  .output-body { flex: 1; overflow-y: auto; padding: 16px; }
+
+  .field { margin-bottom: 12px; }
+  .field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #888; margin-bottom: 2px; }
+  .field-value { font-size: 14px; color: #222; }
+
+  .items-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  .items-table th { text-align: left; padding: 6px 8px; border-bottom: 2px solid #ddd; font-size: 11px; text-transform: uppercase; color: #888; }
+  .items-table td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; }
+  .items-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .empty-state { display: flex; align-items: center; justify-content: center; height: 100%; color: #aaa; font-size: 14px; }
+
+  .error-banner { background: #fee; color: #c00; padding: 10px 16px; font-size: 13px; text-align: center; }
+
+  @media (max-width: 1000px) {
+    .sidebar { width: 240px; }
+    .output { width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Invoice Viewer</h1>
+  <div class="config">
+    <span>API:</span>
+    <input type="text" id="apiUrl" value="http://localhost:8000" />
+    <button onclick="loadInvoices()">Connect</button>
+  </div>
+</div>
+
+<div id="errorBanner" class="error-banner" style="display:none"></div>
+
+<div class="container">
+  <div class="sidebar">
+    <div class="sidebar-header" id="sidebarHeader">Invoices (0)</div>
+    <div class="invoice-list" id="invoiceList">
+      <div class="empty-state">Click "Connect" to load invoices</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="preview">
+      <div class="preview-header">Document</div>
+      <div class="preview-body" id="previewBody">
+        <div class="placeholder">Select an invoice to preview</div>
+      </div>
+    </div>
+
+    <div class="output">
+      <div class="output-header">Extraction Output</div>
+      <div class="output-body" id="outputBody">
+        <div class="empty-state">Select an invoice to view output</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let invoices = [];
+let selectedIndex = -1;
+
+function getApiBase() {
+  return document.getElementById('apiUrl').value.replace(/\/+$/, '');
+}
+
+function formatCurrency(value, currency) {
+  if (value == null) return '—';
+  const formatted = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  return currency === 'USD' ? `USD ${formatted}` : `$ ${formatted}`;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  return dateStr;
+}
+
+function showError(msg) {
+  const banner = document.getElementById('errorBanner');
+  banner.textContent = msg;
+  banner.style.display = 'block';
+  setTimeout(() => { banner.style.display = 'none'; }, 5000);
+}
+
+async function loadInvoices() {
+  try {
+    const resp = await fetch(getApiBase() + '/invoices');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    invoices = await resp.json();
+    renderSidebar();
+    document.getElementById('errorBanner').style.display = 'none';
+  } catch (e) {
+    showError('Failed to connect: ' + e.message);
+  }
+}
+
+function renderSidebar() {
+  document.getElementById('sidebarHeader').textContent = `Invoices (${invoices.length})`;
+  const list = document.getElementById('invoiceList');
+  list.innerHTML = '';
+
+  invoices.forEach((inv, i) => {
+    const div = document.createElement('div');
+    div.className = 'invoice-item' + (i === selectedIndex ? ' active' : '');
+    const typeBadge = `<span class="badge ${inv.file_type}">${inv.file_type}</span>`;
+    const outputBadge = inv.has_output ? '' : '<span class="badge missing">no output</span>';
+    div.innerHTML = `
+      <div class="id">${inv.id}</div>
+      <div class="meta">${typeBadge} ${outputBadge}</div>
+    `;
+    div.onclick = () => selectInvoice(i);
+    list.appendChild(div);
+  });
+}
+
+function selectInvoice(index) {
+  selectedIndex = index;
+  renderSidebar();
+  const inv = invoices[index];
+  loadPreview(inv);
+  loadOutput(inv);
+}
+
+function loadPreview(inv) {
+  const body = document.getElementById('previewBody');
+  const fileUrl = getApiBase() + '/input/' + encodeURIComponent(inv.input_filename);
+
+  if (inv.file_type === 'pdf') {
+    body.innerHTML = `<iframe src="${fileUrl}" type="application/pdf"></iframe>`;
+  } else {
+    body.innerHTML = `<img src="${fileUrl}" alt="Invoice" />`;
+  }
+}
+
+async function loadOutput(inv) {
+  const body = document.getElementById('outputBody');
+
+  if (!inv.has_output) {
+    body.innerHTML = '<div class="empty-state">No output available</div>';
+    return;
+  }
+
+  try {
+    const resp = await fetch(getApiBase() + '/invoices/' + encodeURIComponent(inv.id));
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    renderOutput(data);
+  } catch (e) {
+    body.innerHTML = `<div class="empty-state">Error loading output: ${e.message}</div>`;
+  }
+}
+
+function renderOutput(data) {
+  const body = document.getElementById('outputBody');
+
+  const fields = [
+    { label: 'Company', value: data.company_name },
+    { label: 'CUIL', value: data.cuil },
+    { label: 'Invoice Type', value: data.invoice_type },
+    { label: 'Currency', value: data.currency },
+    { label: 'Emission Date', value: formatDate(data.emission_date) },
+    { label: 'Total Amount', value: formatCurrency(data.total_amount, data.currency) },
+  ];
+
+  let html = fields.map(f => `
+    <div class="field">
+      <div class="field-label">${f.label}</div>
+      <div class="field-value">${f.value ?? '—'}</div>
+    </div>
+  `).join('');
+
+  if (data.items && data.items.length > 0) {
+    html += `
+      <div class="field">
+        <div class="field-label">Line Items (${data.items.length})</div>
+        <table class="items-table">
+          <thead>
+            <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Total</th></tr>
+          </thead>
+          <tbody>
+            ${data.items.map(item => `
+              <tr>
+                <td>${item.description ?? '—'}</td>
+                <td class="num">${item.quantity ?? '—'}</td>
+                <td class="num">${formatCurrency(item.unit_price, data.currency)}</td>
+                <td class="num">${formatCurrency(item.line_total, data.currency)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  body.innerHTML = html;
+}
+
+loadInvoices();
+</script>
+</body>
+</html>

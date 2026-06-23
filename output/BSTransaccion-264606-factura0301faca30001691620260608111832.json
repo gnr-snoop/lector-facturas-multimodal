@@ -1,0 +1,28 @@
+{
+  "company_name": "RUBEN ORLANDO ABITBOL",
+  "cuil": "20-08105732-0",
+  "items": [
+    {
+      "description": "GASTOS OPERATIVOS",
+      "quantity": null,
+      "unit_price": null,
+      "line_total": 116320.0
+    },
+    {
+      "description": "DIGITALIZACIÓN RES.2721 AFIP",
+      "quantity": null,
+      "unit_price": null,
+      "line_total": 33660.1
+    },
+    {
+      "description": "HONORARIOS",
+      "quantity": null,
+      "unit_price": null,
+      "line_total": 436200.0
+    }
+  ],
+  "total_amount": 709277.92,
+  "currency": "ARS",
+  "emission_date": "2025-11-18",
+  "invoice_type": "A"
+}

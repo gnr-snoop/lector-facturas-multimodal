@@ -1,0 +1,68 @@
+Metadata-Version: 2.4
+Name: invoice-ai-extractor
+Version: 0.1.0
+Summary: Gemini-powered invoice extraction for PDF and image inputs
+Requires-Python: >=3.13
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi<1.0.0,>=0.116.0
+Requires-Dist: google-genai<2.0.0,>=1.24.0
+Requires-Dist: pydantic<3.0.0,>=2.11.0
+Requires-Dist: python-dotenv<2.0.0,>=1.1.0
+Requires-Dist: python-multipart<1.0.0,>=0.0.20
+Requires-Dist: uvicorn<1.0.0,>=0.35.0
+Provides-Extra: dev
+Requires-Dist: httpx<1.0.0,>=0.28.0; extra == "dev"
+Requires-Dist: pytest<9.0.0,>=8.4.0; extra == "dev"
+
+# Invoice AI Extractor
+
+Python project for invoice data extraction using Gemini structured output.
+
+## Supported inputs
+
+- Text PDFs
+- Scanned PDFs
+- JPG and JPEG images
+
+## Extracted fields
+
+- `company_name`
+- `cuil`
+- `items[]` with `description`, `quantity`, `unit_price`, `line_total`
+- `total_amount`
+- `currency` as `ARS` or `USD`
+- `emission_date`
+- `invoice_type` as `A`, `B`, `C`, or `International`
+
+## Setup
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .[dev]
+Copy-Item .env.example .env
+```
+
+Set `GEMINI_API_KEY` in `.env`.
+
+## CLI
+
+```powershell
+invoice-extract .\input\some-invoice.pdf
+invoice-extract .\input\some-invoice.jpg --output .\result.json
+```
+
+## API
+
+```powershell
+invoice-api
+```
+
+Then send a multipart file to `POST /extract`.
+
+## Notes
+
+- The project sends the document directly to Gemini vision.
+- The model is constrained by [schema/invoice.schema.json](schema/invoice.schema.json).
+- Unknown values should come back as `null`, not fabricated guesses.

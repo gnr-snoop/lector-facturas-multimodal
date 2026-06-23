@@ -1,0 +1,16 @@
+{
+  "company_name": "BARALLA FIORELLA MARIA",
+  "cuil": "30-71414025-2",
+  "items": [
+    {
+      "description": "Honorarios Profesionales. CBU 0290012410000038794657",
+      "quantity": 1.0,
+      "unit_price": 1400000.0,
+      "line_total": 1400000.0
+    }
+  ],
+  "total_amount": 1400000.0,
+  "currency": "ARS",
+  "emission_date": "2025-10-01",
+  "invoice_type": "C"
+}

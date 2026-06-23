@@ -1,0 +1,3 @@
+[console_scripts]
+invoice-api = invoice_extractor.api:run
+invoice-extract = invoice_extractor.cli:main

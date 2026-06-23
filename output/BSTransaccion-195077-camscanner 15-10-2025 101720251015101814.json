@@ -1,0 +1,16 @@
+{
+  "company_name": "ABC MATAFUEGOS",
+  "cuil": "30-71832685-7",
+  "items": [
+    {
+      "description": "Mantenimiento Anual Pq Abc X 5 Kg.",
+      "quantity": 2.0,
+      "unit_price": 9921.49,
+      "line_total": 19842.98
+    }
+  ],
+  "total_amount": 19208.0,
+  "currency": "ARS",
+  "emission_date": "2025-10-14",
+  "invoice_type": "A"
+}

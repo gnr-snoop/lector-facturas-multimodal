@@ -1,0 +1,22 @@
+{
+  "company_name": "ACEROS DEL NOA S.A.S",
+  "cuil": "30-71676689-2",
+  "items": [
+    {
+      "description": "CAÑO ESTRUC.RECTANG.60 X 40 X 1.6mm",
+      "quantity": 1.0,
+      "unit_price": 30867.42,
+      "line_total": 37349.57
+    },
+    {
+      "description": "CAÑO ESTRUC.Cuad. 10 X 10 X 1.2 mm",
+      "quantity": 2.0,
+      "unit_price": 4771.71,
+      "line_total": 11547.54
+    }
+  ],
+  "total_amount": 48897.11,
+  "currency": "ARS",
+  "emission_date": "2025-10-13",
+  "invoice_type": "A"
+}

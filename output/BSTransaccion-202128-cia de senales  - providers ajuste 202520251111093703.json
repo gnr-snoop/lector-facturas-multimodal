@@ -1,0 +1,16 @@
+{
+  "company_name": "COMPAÑIA DE SEÑALES IP S.A.",
+  "cuil": "30-71196189-1",
+  "items": [
+    {
+      "description": "A CUENTA DE AJUSTE ANUAL 2025",
+      "quantity": 1.0,
+      "unit_price": 35000000.0,
+      "line_total": 35000000.0
+    }
+  ],
+  "total_amount": 42350000.0,
+  "currency": "ARS",
+  "emission_date": "2025-10-31",
+  "invoice_type": "A"
+}
